@@ -5,6 +5,7 @@ from player import *
 from asteroid import *
 from asteroidfield import *
 from shot import *
+from scoreboard import *
 import sys
 
 def main():
@@ -27,10 +28,14 @@ def main():
     Asteroid.containers = (updatable, drawable, asteroids)
     AsteroidField.containers = (updatable)
     Shot.containers = (updatable, drawable, shots)
+    ScoreBoard.containers = (drawable)
 
     #create our player(s)
     player1 = Player((SCREEN_WIDTH/2)+15, SCREEN_HEIGHT/2, 1)
     player2 = Player((SCREEN_WIDTH/2)-15, SCREEN_HEIGHT/2, 2)
+
+    #Create scoreboard
+    score_board = ScoreBoard(0)
 
     #Create the asteroid field
     asteroid_field = AsteroidField()
@@ -69,6 +74,9 @@ def main():
                     a.split()
                     s.kill()
 
+                    #update score when hitting an asteroid
+                    score_board.add_point()
+
 
         #draw all objects in drawable group
         for x in drawable:
@@ -76,7 +84,5 @@ def main():
 
         pygame.display.flip()
         dt = clock.tick(60) / 1000
-
-        print(len(asteroids))
 if __name__ == "__main__":
     main()
