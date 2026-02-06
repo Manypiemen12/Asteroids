@@ -8,7 +8,20 @@ class Asteroid(CircleShape):
     def __init__(self, x, y, radius):
         super().__init__(x, y, radius)
 
+    
     def draw(self, screen):
+
+        #Before drawing, check if asteroid when off screen. If it did, teleport it to opposite edge.
+        if (self.position.x < -EDGE_BLEED):
+            self.position.x += SCREEN_WIDTH
+        elif (self.position.x > SCREEN_WIDTH + EDGE_BLEED):
+            self.position.x -= SCREEN_WIDTH
+        elif (self.position.y < -EDGE_BLEED):
+            self.position.y += SCREEN_HEIGHT
+        elif (self.position.y > SCREEN_HEIGHT + EDGE_BLEED):
+            self.position.y -= SCREEN_HEIGHT
+    
+        #Draw asteroid
         pygame.draw.circle(screen, "white", self.position, self.radius)
     
     def update(self, dt):
@@ -21,11 +34,12 @@ class Asteroid(CircleShape):
         else:
             log_event("asteroid_split")
             random.uniform(20,50)
-            new_vector1 = self.velocity.rotate(random.uniform(20,50))
-            new_vector2 = self.velocity.rotate(-random.uniform(20,50))
 
-            asteroid1 = Asteroid(self.position.x, self.position.y, self.radius - ASTEROID_MIN_RADIUS - random.uniform(0,10))
-            asteroid2 = Asteroid(self.position.x, self.position.y, self.radius - ASTEROID_MIN_RADIUS - random.uniform(0,10))
+            #Create 2 new asteroids. They start are the same location as the old asteroid. They are ASTER_MIN_RADIUS samller than their parent, plus up to 10 units smaller for variance.
+            #Size is clamped to ASTEROID_MIN_RADIUS
+            asteroid1 = Asteroid(self.position.x, self.position.y, max(self.radius - ASTEROID_MIN_RADIUS - random.uniform(0,10), ASTEROID_MIN_RADIUS))
+            asteroid2 = Asteroid(self.position.x, self.position.y, max(self.radius - ASTEROID_MIN_RADIUS - random.uniform(0,10), ASTEROID_MIN_RADIUS))
 
-            asteroid1.velocity = self.velocity.rotate(random.uniform(20,50)) * 1.2
-            asteroid2.velocity = self.velocity.rotate(-random.uniform(20,50)) * 1.2
+            #Set Velocity of new asteroids to velocity of the parent with a 20-50 degree and a random speed increase betwen 1.1 and 1.5
+            asteroid1.velocity = self.velocity.rotate(random.uniform(20,50)) * random.uniform(1.1, 1.5)
+            asteroid2.velocity = self.velocity.rotate(-random.uniform(20,50)) * random.uniform(1.1, 1.5)

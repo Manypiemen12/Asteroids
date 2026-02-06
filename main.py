@@ -29,8 +29,8 @@ def main():
     Shot.containers = (updatable, drawable, shots)
 
     #create our player(s)
-    player1 = Player(SCREEN_WIDTH/2, SCREEN_HEIGHT/2, 1)
-    ##player2 = Player(SCREEN_WIDTH/2, SCREEN_HEIGHT/2, 2)
+    player1 = Player((SCREEN_WIDTH/2)+15, SCREEN_HEIGHT/2, 1)
+    player2 = Player((SCREEN_WIDTH/2)-15, SCREEN_HEIGHT/2, 2)
 
     #Create the asteroid field
     asteroid_field = AsteroidField()
@@ -50,10 +50,16 @@ def main():
 
         #Check collision with player against every asteroid
         for a in asteroids:
-            if a.collides_with(player1) or a.collides_with(player1):
-                log_event("player_hit")
-                print("Game over!")
-                sys.exit()
+            if a.collides_with(player1):
+                log_event("player1_hit")
+                player1.kill()
+                if player2 not in drawable:
+                    sys.exit()
+            elif a.collides_with(player2):
+                log_event("player2_hit")
+                player2.kill()
+                if player1 not in drawable:
+                    sys.exit()
 
         #Check collision between all asteroids and all shots
         for a in asteroids:
@@ -71,5 +77,6 @@ def main():
         pygame.display.flip()
         dt = clock.tick(60) / 1000
 
+        print(len(asteroids))
 if __name__ == "__main__":
     main()
