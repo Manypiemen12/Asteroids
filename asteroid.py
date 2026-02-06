@@ -12,15 +12,22 @@ class Asteroid(CircleShape):
     def draw(self, screen):
 
         #Before drawing, check if asteroid when off screen. If it did, teleport it to opposite edge.
-        if (self.position.x < -EDGE_BLEED):
-            self.position.x += SCREEN_WIDTH
-        elif (self.position.x > SCREEN_WIDTH + EDGE_BLEED):
-            self.position.x -= SCREEN_WIDTH
-        elif (self.position.y < -EDGE_BLEED):
-            self.position.y += SCREEN_HEIGHT
-        elif (self.position.y > SCREEN_HEIGHT + EDGE_BLEED):
-            self.position.y -= SCREEN_HEIGHT
-    
+
+        ##Check if x position is less than the bleed cutoff value. If it is, add the bleed to get position back to 0, then add the screen width to jump to the far edge.
+        if (self.position.x < -ASTEROID_EDGE_BLEED):
+            self.position.x = self.position.x + ASTEROID_EDGE_BLEED + SCREEN_WIDTH + self.radius  
+
+        ##Check if x posistion is greater than the scrren edge + the cutoff value. If it is, subtract the bleed to get back to the edge, then subtract the width to get back to 0.
+        elif (self.position.x > SCREEN_WIDTH + ASTEROID_EDGE_BLEED):
+            self.position.x = self.position.x - ASTEROID_EDGE_BLEED - SCREEN_WIDTH  - self.radius
+
+        ##Check if y position is less than the bleed cutoff value. If it is, add the bleed to get position back to 0, then add the screen width
+        if (self.position.y < -ASTEROID_EDGE_BLEED):
+            self.position.y = self.position.y + SCREEN_HEIGHT + ASTEROID_EDGE_BLEED + self.radius 
+
+        elif (self.position.y > SCREEN_HEIGHT + ASTEROID_EDGE_BLEED):
+            self.position.y = self.position.y - SCREEN_HEIGHT - ASTEROID_EDGE_BLEED - self.radius 
+
         #Draw asteroid
         pygame.draw.circle(screen, "white", self.position, self.radius)
     

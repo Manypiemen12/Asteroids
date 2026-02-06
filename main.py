@@ -16,6 +16,9 @@ def main():
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
     clock = pygame.time.Clock()
     dt = 0
+    timer = 0
+    player1_timer = 0
+    player2_timer = 0
 
     #Create groups
     updatable = pygame.sprite.Group()
@@ -53,19 +56,43 @@ def main():
         #Call update for all updatable group
         updatable.update(dt)
 
+        
         #Check collision with player against every asteroid
         for a in asteroids:
             if a.collides_with(player1):
                 log_event("player1_hit")
-                player1.kill()
-                if player2 not in drawable:
-                    sys.exit()
+
+                #If the player is not on cooldown, they can be "killed"
+                #Really we just move them back to the center and disable them
+                if (player1.invc_cooldown < 2):
+                    player1.position.x = SCREEN_WIDTH/2 + 15
+                    player1.position.y = SCREEN_HEIGHT/2
+                    player1.velocity = pygame.Vector2(0,0)
+                    player1.invc_cooldown = RESPAWN_TIME + INVINCIBILITY_TIME
+                    player1.lives -= 1
+                    if player1.lives <= 0:
+                        player1.kill()
+                        if player2 not in drawable:
+                            sys.exit()
+                            pass
+
             elif a.collides_with(player2):
                 log_event("player2_hit")
-                player2.kill()
-                if player1 not in drawable:
-                    sys.exit()
 
+                #If the player is not on cooldown, they can be "killed"
+                #Really we just move them back to the center and disable them
+                if (player2.invc_cooldown < 2):
+                    player2.position.x = SCREEN_WIDTH/2 - 15
+                    player2.position.y = SCREEN_HEIGHT/2
+                    player2.velocity = pygame.Vector2(0,0)
+                    player2.invc_cooldown = RESPAWN_TIME + INVINCIBILITY_TIME
+                    player2.lives -= 1
+                    if player2.lives <= 0:
+                        player2.kill()
+                        if player1 not in drawable:
+                            sys.exit()
+                            pass
+           
         #Check collision between all asteroids and all shots
         for a in asteroids:
             for s in shots:
@@ -84,5 +111,9 @@ def main():
 
         pygame.display.flip()
         dt = clock.tick(60) / 1000
+        timer += 1
+        if (timer % 60 == 0):
+            pass
+
 if __name__ == "__main__":
     main()
